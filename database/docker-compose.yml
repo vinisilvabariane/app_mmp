@@ -1,21 +1,25 @@
 services:
   mysql:
-    image: mysql:8.0
+    build: .
+    image: db_mmp:latest
     container_name: db_mmp
     restart: unless-stopped
     ports:
-      - "3306:3306"
-    env_file:
-      - .env
+      - "${MYSQL_HOST_PORT:-3306}:3306"
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-db_mmp}
+      MYSQL_USER: ${MYSQL_USER:-app_mmp}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-app_mmp}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      TZ: America/Sao_Paulo
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 30s
     networks:
       - mmp-net
 
@@ -24,4 +28,4 @@ volumes:
 
 networks:
   mmp-net:
-    external: true
+    name: mmp-net

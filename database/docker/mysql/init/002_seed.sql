@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 INSERT INTO roles (name, active)
 SELECT 'admin', 1
 WHERE NOT EXISTS (

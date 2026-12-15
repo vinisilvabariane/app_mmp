@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 CREATE TABLE
     IF NOT EXISTS roles (
         id INT NOT NULL AUTO_INCREMENT,

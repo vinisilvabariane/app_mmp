@@ -74,8 +74,8 @@ function executeSqlFile(\PDO $pdo, string $filePath): void
 }
 
 $database = envValue('DB_NAME');
-$schemaPath = dirname(__DIR__) . '/docker/mysql/init/001_schema.sql';
-$seedPath = dirname(__DIR__) . '/docker/mysql/init/002_seed.sql';
+$sqlFiles = glob(dirname(__DIR__) . '/database/docker/mysql/init/*.sql') ?: [];
+sort($sqlFiles);
 
 if ($database === '') {
     fwrite(STDERR, "DB_NAME is not configured.\n");
@@ -93,8 +93,13 @@ try {
     $pdo->exec(sprintf('USE `%s`', str_replace('`', '``', $database)));
 
     dropAllTables($pdo, $database);
-    executeSqlFile($pdo, $schemaPath);
-    executeSqlFile($pdo, $seedPath);
+    if ($sqlFiles === []) {
+        throw new RuntimeException('No SQL files found in database/docker/mysql/init.');
+    }
+
+    foreach ($sqlFiles as $sqlFile) {
+        executeSqlFile($pdo, $sqlFile);
+    }
 
     fwrite(STDOUT, "Database reset completed successfully.\n");
     exit(0);
